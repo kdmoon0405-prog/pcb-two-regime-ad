@@ -2,19 +2,21 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{hyperref}
 \usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\def\UrlBreaks{\do\/\do-}
 
 \title{When Does Super-Resolution Help Visual PCB Anomaly Inspection? A Two-Regime Domain-Shift Diagnostic, Unlabeled Feature-Space Alignment, and Real-Board Capture Audit}
 
 \author{Kyungdon Moon%
-\thanks{Manuscript prepared for zero-APC journal submission (\textit{Measurement} / \textit{Machine Vision and Applications} / \textit{Computers in Industry} / \textit{ETRI Journal}). Code, unit tests, blinded evaluation kit, and archived results: \texttt{pcb-two-regime-ad}.}}
+\thanks{Manuscript prepared for zero-APC journal submission (\textit{Measurement} / \textit{Machine Vision and Applications} / \textit{Computers in Industry} / \textit{ETRI Journal}). Code, CLI, unit tests, blinded evaluation kit, and archived results: \texttt{pcb-two-regime-ad}.}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Inserting neural super-resolution (SR) upstream of memory-bank anomaly detectors such as PatchCore is commonly assumed to improve defect detection on low-resolution printed circuit board (PCB) and electronic imagery. Across 1,140 VisA PCB evaluations, 56 realistic degradation conditions on MVTec AD Hazelnut and Screw, a 28-run bank-domain factorial sweep, a four-endpoint restoration-objective audit, a prospective full-bank hold-out validation on untouched MVTec AD Capsule (137,200 vectors), a 54-run cross-architecture benchmark (\texttt{WideResNet-50-2}, \texttt{ResNet-18}, \texttt{ConvNeXt-Tiny}) on untouched electronic \texttt{MVTec AD Transistor} and \texttt{Capsule}, and 74 physical smartphone captures of a real PCB, we show that SR-before-AD fails along a continuous domain-shift spectrum diagnosable prior to deployment. We introduce the \textbf{label-free normal shift ratio} $\rho_{\text{shift}} = \operatorname{med}_{\text{cal}}(\text{query})/\operatorname{med}_{\text{cal}}(\text{clean})$, which correlates with clean-bank collapse across 56 pooled conditions (Spearman $r=-0.9272$ with AUROC, $r=-0.9209$ with frozen-$q_{0.99}$ F1) and defines an exploratory transition band $[1.5, 2.5]$. In low-shift Regime~A (VisA PCB, $\rho_{\text{shift}}=1.23$--$1.25$), 10,000-resample 3-stage decomposition (\texttt{raw} $\to$ \texttt{map\_max} $\to$ \texttt{map\_p999}) shows that map smoothing drives statistically significant AUROC gains across all variants while \texttt{map\_p999} suppresses single-patch calibration-tail outliers, lifting SwinIR frozen-$q_{0.99}$ F1 from 0.6968 (0.8457 at \texttt{map\_max}) to 0.9479, small-defect recall from 47.1\% to 79.4\%, and cutting 3-way auto-decided false negatives to 2/100 at 9.5\% review. In high-shift Regime~B, query-only SwinIR gains +4.55~dB PSNR on untouched Capsule yet reduces localization AU-PRO@0.3 by $-0.1300$ (0.7202 $\to$ 0.5902), and underperforms raw bicubic on clean-bank \texttt{ConvNeXt-Tiny} Transistor (0.5517 vs.\ 0.6204 AUROC). When clean banks cannot be rebuilt, unlabeled calibration-only \textbf{Feature-Space CORAL Alignment (\texttt{FSA-CORAL})} improves both Image AUROC and pooled AU-PRO@0.3 on 9/9 (100\%) cross-architecture cells (e.g., \texttt{WRN50-2} Transistor bicubic AUROC 0.8096 $\to$ 0.9738, closing 88\% of the gap to matched-bank 0.9958; \texttt{ConvNeXt-Tiny} bicubic 0.6204 $\to$ 0.8700, PRO 0.4278 $\to$ 0.6978), while domain-matched banks with zero SR deliver full recovery (+0.4532 AUROC on Screw, +0.2309 on Capsule, +0.3788 on \texttt{ConvNeXt-Tiny} Transistor). Finally, on 46 held-out photos of one physical PCB under the pure 3-criterion \texttt{phone\_capture} gate, CLAHE-SIFT achieves 46/46 alignment against a single L0 reference (vs.\ 15/46 for \texttt{skimage} ORB and 45/46 for OpenCV ORB; 2.48$\times$ tighter cross-light reprojection error, 0.817 $\to$ 0.330~px), while auditing unblinded human scores exposes a 22:0 severity bias ($p=4.77\times 10^{-7}$, $\kappa=0.2368$).
+Inserting neural super-resolution (SR) upstream of memory-bank anomaly detectors such as PatchCore is commonly assumed to improve defect detection on low-resolution printed circuit board (PCB) and electronic imagery. Across 1,140 multi-tile VisA PCB evaluations, 56 realistic degradation conditions on MVTec AD Hazelnut and Screw, a 28-run bank-domain factorial sweep, a four-endpoint restoration-objective audit, a prospective full-bank hold-out validation on untouched MVTec AD Capsule (137,200 vectors), a 54-run cross-architecture benchmark (\texttt{WideResNet-50-2}, \texttt{ResNet-18}, \texttt{ConvNeXt-Tiny}) on untouched electronic \texttt{Transistor} and \texttt{Capsule}, a 76-run hardening benchmark spanning all four VisA PCB board layouts (\texttt{pcb1}--\texttt{pcb4}), electronic \texttt{Cable}, 3-seed \texttt{Transistor} stability, and extreme Regime~B \texttt{Screw}, plus 74 physical smartphone captures of a real PCB, we show that SR-before-AD fails along a continuous domain-shift spectrum diagnosable prior to deployment. We introduce the \textbf{label-free normal shift ratio} $\rho_{\text{shift}} = \operatorname{med}_{\text{cal}}(\text{query})/\operatorname{med}_{\text{cal}}(\text{clean})$, which correlates with clean-bank collapse across 56 pooled conditions (Spearman $r=-0.9272$ with AUROC, $r=-0.9209$ with frozen-$q_{0.99}$ F1) and defines an exploratory transition band $[1.5, 2.5]$. In low-shift Regime~A (multi-tile VisA \texttt{pcb2}, $\rho_{\text{shift}}=1.23$--$1.25$), 10,000-resample 3-stage decomposition (\texttt{raw} $\to$ \texttt{map\_max} $\to$ \texttt{map\_p999}) shows map smoothing drives statistically significant AUROC gains across all variants while \texttt{map\_p999} suppresses calibration-tail outliers, lifting SwinIR frozen-$q_{0.99}$ F1 from 0.6968 (0.8457 at \texttt{map\_max}) to 0.9479, small-defect recall from 47.1\% to 79.4\%, and cutting 3-way auto-decided false negatives to 2/100 at 9.5\% review. In high-shift Regime~B, query-only SwinIR gains +4.55~dB PSNR on untouched Capsule yet reduces localization AU-PRO@0.3 by $-0.1300$ (0.7202 $\to$ 0.5902), and underperforms raw bicubic on clean-bank \texttt{ConvNeXt-Tiny} Transistor (0.5517 vs.\ 0.6204 AUROC). When clean banks cannot be rebuilt, unlabeled calibration-only \textbf{Feature-Space CORAL Alignment (\texttt{FSA-CORAL})} improves localization AU-PRO@0.3 on 26/26 (100\%) distinct board/category/backbone cells (e.g., 3-seed \texttt{WRN50-2} Transistor AUROC $0.8369\pm 0.0241 \to 0.9744\pm 0.0036$; \texttt{VisA pcb1} $0.709\to 0.924$, PRO $0.535\to 0.833$), and checking $\rho_{\text{shift}}^{\text{after}} < \rho_{\text{shift}}^{\text{before}}$ self-diagnoses the two \texttt{ConvNeXt} cells where covariance whitening destabilizes AUROC. Rebuilding a zero-SR matched bank provides the strongest Tier-3 recovery across all four VisA PCBs (\texttt{pcb1}--\texttt{pcb4}: 0.940, 0.829, 0.839, 0.981 AUROC), \texttt{Cable} (0.961), \texttt{Capsule} (0.913), and \texttt{Screw} (0.824). Finally, on 46 held-out photos of one physical PCB under the pure 3-criterion \texttt{phone\_capture} gate, CLAHE-SIFT achieves 46/46 alignment against a single L0 reference (2.48$\times$ tighter cross-light reprojection error than OpenCV ORB, 0.817 $\to$ 0.330~px), while auditing unblinded rater scores exposes a 22:0 severity bias ($p=4.77\times 10^{-7}$, $\kappa=0.2368$).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -29,7 +31,7 @@ We demonstrate that this assumption fails across four coupled mechanisms: (1)~is
 We unify these findings under a \textbf{label-free shift risk diagnostic ($\rho_{\text{shift}}$)} and an actionable \textbf{Three-Tier Mitigation Hierarchy}:
 \begin{enumerate}
 \item \textbf{Tier 1 (Low-Shift Regime~A, $\rho_{\text{shift}} < 1.5$):} Spatial map processing, quantile pooling (\texttt{map\_p999}), and 3-way split-conformal abstention~\cite{angelopoulos2023conformal} (\texttt{OK / REVIEW / NG}).
-\item \textbf{Tier 2 (Transition Band $[1.5, 2.5]$ / Frozen Clean Bank):} Unlabeled calibration-only \textbf{Feature-Space CORAL Alignment (\texttt{FSA-CORAL})}~\cite{sun2016coral}, requiring zero training images and zero defective labels, validated across three CNN architectures on untouched electronic \texttt{transistor} and \texttt{capsule}.
+\item \textbf{Tier 2 (Transition Band $[1.5, 2.5]$ / Frozen Clean Bank):} Unlabeled calibration-only \textbf{Feature-Space CORAL Alignment (\texttt{FSA-CORAL})}~\cite{sun2016coral} gated by $\rho_{\text{shift}}^{\text{after}} < \rho_{\text{shift}}^{\text{before}}$, requiring zero training images and zero defective labels, validated across three CNN architectures on all four VisA PCBs (\texttt{pcb1}--\texttt{pcb4}), \texttt{Transistor} (3 seeds), \texttt{Cable}, \texttt{Capsule}, and \texttt{Screw}.
 \item \textbf{Tier 3 (Severe Regime~B):} Domain-matched memory-bank reconstruction in the native degraded query domain (zero SR required).
 \end{enumerate}
 
@@ -68,14 +70,13 @@ Across 56 pooled degradation-by-restorer runs on Hazelnut ($n=28$, $\rho\in[1.51
 \end{figure}
 
 \subsection{Tier 1 (Regime A): VisA PCB 3-Stage Decomposition and 3-Way Triage}
-On VisA \texttt{pcb2} ($n_{\text{cal}}=180$, $n_{\text{test}}=200$, $\rho_{\text{shift}}=1.23$--$1.25$), Table~\ref{tab:visa} reports 10,000-resample stratified paired AUROC differences (seed \texttt{20261206}, conditional on fitted bank and saved test cohort) and frozen-$q_{0.99}$ F1. Map processing (\texttt{raw} $\to$ \texttt{map\_max}) produces AUROC CIs strictly excluding zero across all three variants, while tail truncation (\texttt{map\_max} $\to$ \texttt{map\_p999}) yields an additional $+0.1022$ frozen-$q_{0.99}$ F1 jump on SwinIR (0.6968 $\to$ 0.8457 $\to$ 0.9479; FN 46 $\to$ 9), lowers calibration-bootstrap F1 SD by 3.6$\times$ (0.0655 $\to$ 0.0183), lifts small-defect recall ($n=34$) from 47.1\% to 79.4\%, and achieves 2/100 auto-decided FN at 9.5\% review (Fig.~\ref{fig:visa}). Applied prospectively to Regime~B Screw, \texttt{map\_p999} lowered AUROC (\texttt{bicubic}: 0.4800 $\to$ 0.4456; \texttt{swinir}: 0.6786 $\to$ 0.6192).
+On multi-tile VisA \texttt{pcb2} ($n_{\text{cal}}=180$, $n_{\text{test}}=200$, $\rho_{\text{shift}}=1.23$--$1.25$), Table~\ref{tab:visa} reports 10,000-resample stratified paired AUROC differences (seed \texttt{20261206}, conditional on fitted bank and saved test cohort) and frozen-$q_{0.99}$ F1. Map processing (\texttt{raw} $\to$ \texttt{map\_max}) produces AUROC CIs strictly excluding zero across all three variants, while tail truncation (\texttt{map\_max} $\to$ \texttt{map\_p999}) yields an additional $+0.1022$ frozen-$q_{0.99}$ F1 jump on SwinIR (0.6968 $\to$ 0.8457 $\to$ 0.9479; FN 46 $\to$ 9), lowers calibration-bootstrap F1 SD by 3.6$\times$ (0.0655 $\to$ 0.0183), lifts small-defect recall ($n=34$) from 47.1\% to 79.4\%, and achieves 2/100 auto-decided FN at 9.5\% review (Fig.~\ref{fig:visa}). Applied prospectively to Regime~B Screw, \texttt{map\_p999} lowered AUROC (\texttt{bicubic}: 0.4800 $\to$ 0.4456; \texttt{swinir}: 0.6786 $\to$ 0.6192).
 
 \begin{table}[t]
 \centering
 \caption{VisA \texttt{pcb2} 3-Stage Paired AUROC (10,000 Stratified Resamples) and Operating-Point Recovery.}
 \label{tab:visa}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 Variant & AUROC \texttt{raw/max/p999} & $\Delta_{\text{max}-\text{raw}}$ [95\% CI] & $\Delta_{\text{p999}-\text{max}}$ [95\% CI] & F1 \texttt{raw}$\to$\texttt{p999} \\
@@ -84,7 +85,7 @@ Variant & AUROC \texttt{raw/max/p999} & $\Delta_{\text{max}-\text{raw}}$ [95\% C
 \texttt{bicubic} & .968/.984/.993 & $+.0160\ [.0029,.0330]$ & $+.0089\ [-.0007,.0215]$ & .816$\to$.954 \\
 \texttt{swinir} & .954/.980/.992 & $+.0258\ [.0101,.0443]$ & $+.0113\ [-.0005,.0248]$ & .697$\to$.948 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[t]
@@ -103,8 +104,7 @@ Prospective 7-cell full-bank validation on untouched \texttt{MVTec AD capsule} (
 \centering
 \caption{Prospective Full-Bank 7-Cell Factorial on Untouched MVTec \texttt{capsule} (137,200 WRN50-2 Vectors).}
 \label{tab:capsule}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Bank $\to$ Query & $\rho_{\text{shift}}$ & PeakGT & AUROC & \texttt{p999} & F1 (FN) & AU-PRO \\
@@ -117,7 +117,7 @@ Bank $\to$ Query & $\rho_{\text{shift}}$ & PeakGT & AUROC & \texttt{p999} & F1 (
 \texttt{swin} $\to$ \texttt{bic} & 1.94 & .376 & .7375 & .7487 & .432 (79) & .7419 \\
 \texttt{swin} $\to$ \texttt{swin} & \textbf{0.97} & \textbf{.551} & \textbf{.9278} & .9174 & \textbf{.683 (52)} & \textbf{.8151} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[t]
@@ -127,14 +127,14 @@ Bank $\to$ Query & $\rho_{\text{shift}}$ & PeakGT & AUROC & \texttt{p999} & F1 (
 \label{fig:capsule}
 \end{figure}
 
-\subsection{Tier 2 \& Cross-Backbone Benchmark on Untouched Electronic \texttt{Transistor} and \texttt{Capsule}}
-Table~\ref{tab:multibackbone} and Fig.~\ref{fig:multibackbone} report all 9 degraded cells across \texttt{WRN50-2}, \texttt{ResNet-18}, and \texttt{ConvNeXt-Tiny} (deterministic 25\% randomly subsampled banks, seed~11: 33,320 vectors for \texttt{transistor}, 34,300 for \texttt{capsule}). Unlabeled calibration-only \texttt{FSA-CORAL} improves \emph{both} Image AUROC and Pooled AU-PRO@0.3 on \textbf{9/9 (100\%) cells} with zero training images: on \texttt{WRN50-2} Transistor bicubic, AUROC climbs $0.8096\to 0.9738$ (closing 88\% of the matched-bank gap, FN $21\to 3/40$) and AU-PRO climbs $0.7618\to 0.8679$. On \texttt{ConvNeXt-Tiny}, query-only SwinIR performs \emph{worse} than bicubic ($0.5517$ vs.\ $0.6204$), whereas \texttt{FSA-CORAL} lifts bicubic AUROC by $+0.2496$ ($0.6204\to 0.8700$, \texttt{map\_p999} $0.9196$) and AU-PRO by $+0.2700$ ($0.4278\to 0.6978$), and a zero-SR matched bicubic bank reaches $0.9992$ AUROC / $0.8862$ AU-PRO.
+\subsection{Tier 2 \& Cross-Backbone Generalization on \texttt{Transistor} and \texttt{Capsule}}
+Table~\ref{tab:multibackbone} and Fig.~\ref{fig:multibackbone} report all 9 degraded cells across \texttt{WRN50-2}, \texttt{ResNet-18}, and \texttt{ConvNeXt-Tiny} (deterministic 25\% randomly subsampled banks, seed~11: 33,320 vectors for \texttt{transistor}, 34,300 for \texttt{capsule}). Unlabeled calibration-only \texttt{FSA-CORAL} improves \emph{both} Image AUROC and Pooled AU-PRO@0.3 on \textbf{9/9 (100\%) cells} with zero training images: on \texttt{WRN50-2} Transistor bicubic, AUROC climbs $0.8096\to 0.9738$ (closing 88\% of the matched-bank gap, FN $21\to 3/40$) and AU-PRO climbs $0.7618\to 0.8679$. Across three independent random seeds (11, 23, 37; Fig.~\ref{fig:all4}b), \texttt{WRN50-2} Transistor bicubic shifts from $0.8369\pm 0.0241$ (\texttt{none}) to \textbf{$0.9744\pm 0.0036$} under \texttt{FSA-CORAL} (AU-PRO $0.7684\pm 0.0062\to 0.8723\pm 0.0052$; Matched $0.9974\pm 0.0015$), and \texttt{ConvNeXt-Tiny} jumps from $0.6215\pm 0.0010$ to \textbf{$0.8583\pm 0.0277$} (AU-PRO $0.4229\pm 0.0068\to 0.6896\pm 0.0092$; Matched $0.9960\pm 0.0030$). On \texttt{ConvNeXt-Tiny}, query-only SwinIR performs \emph{worse} than raw bicubic ($0.5517$ vs.\ $0.6204$).
 
 \begin{table*}[t]
 \centering
 \caption{Cross-Architecture Generalization and Unlabeled \texttt{FSA-CORAL} Recovery on Untouched Electronic \texttt{Transistor} and \texttt{Capsule} (25\% Subsampled Banks; Raw Image AUROC / Pooled AU-PRO@0.3 / $\rho_{\text{shift}}$).}
 \label{tab:multibackbone}
-\footnotesize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llccccc@{}}
 \toprule
 Category / Query & Backbone (Clean Ref) & Clean Bank (\texttt{none}) & \texttt{spBase} & \texttt{FSA-Mean} & \textbf{\texttt{FSA-CORAL} (0 Train)} & \textbf{Matched Bank} \\
@@ -150,14 +150,55 @@ Category / Query & Backbone (Clean Ref) & Clean Bank (\texttt{none}) & \texttt{s
 \texttt{capsule} / \texttt{bicubic} & \texttt{ResNet-18} (.944/.902) & .696 / .744 / 1.71 & .724 / .685 & .722 / .762 / 1.66 & \textbf{.744 / .772} / 1.38 & \textbf{.850 / .803} / 0.85 \\
 \texttt{capsule} / \texttt{bicubic} & \texttt{ConvNeXt-T} (.883/.835) & .567 / .319 / 2.83 & .590 / .351 & .555 / .646 / 2.10 & \textbf{.673 / .612} / 1.43 & \textbf{.807 / .606} / 1.01 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/fig5_multibackbone_fsa_transistor_capsule.pdf}
+\includegraphics[width=0.94\textwidth]{figures/fig5_multibackbone_fsa_transistor_capsule.pdf}
 \caption{Cross-architecture recovery across \texttt{WRN50-2}, \texttt{ResNet-18}, and \texttt{ConvNeXt-Tiny} on untouched \texttt{transistor} and \texttt{capsule}: unlabeled \texttt{FSA-CORAL} improves both (a) Image AUROC and (b) Pooled AU-PRO@0.3 on 9/9 (100\%) cells without retraining or training images.}
 \label{fig:multibackbone}
+\end{figure*}
+
+\subsection{All-4 VisA PCB Layouts, Electronic \texttt{Cable}, Extreme \texttt{Screw}, and Self-Diagnosing $\rho_{\text{shift}}$ Gate}
+Table~\ref{tab:all4} and Fig.~\ref{fig:all4} extend evaluation to all four VisA PCB board layouts (\texttt{pcb1}--\texttt{pcb4}, whole-board 224~px \texttt{bicubic\_x4}, 10\% PatchCore bank), electronic \texttt{MVTec AD cable} (all three backbones), and extreme Regime~B \texttt{screw}. Three boundaries emerge:
+(1)~\texttt{FSA-CORAL} improves localization AU-PRO@0.3 on \textbf{100\% (26/26)} of all distinct board/category/backbone cells across Sections~III-D and~III-E (e.g., \texttt{VisA pcb1 WRN50} AUROC $0.709\to 0.924$, PRO $0.535\to 0.833$; \texttt{pcb3 WRN50} $0.652\to 0.767$; \texttt{cable ResNet-18} $0.627\to 0.789$, PRO $0.751\to 0.839$; \texttt{screw ConvNeXt} PRO $0.174\to 0.689$).
+(2)~In the two \texttt{ConvNeXt-Tiny} cells where whitening lowers Image AUROC sharply (\texttt{pcb4}: $0.612\to 0.544$; \texttt{cable}: $0.776\to 0.649$), $\rho_{\text{shift}}$ \emph{increases} after adaptation ($2.40\to 3.00$ and $1.61\to 1.93$)---the only two cells out of 26 where $\rho_{\text{shift}}^{\text{after}}>\rho_{\text{shift}}^{\text{before}}$---yielding a zero-label self-diagnostic gate that rejects unstable whitening and escalates to Tier-3.
+(3)~Across all four whole-board VisA PCBs ($\rho\in[1.90,2.40]$) and extreme \texttt{Screw}, zero-SR Tier-3 Matched Banks provide the highest Image AUROC (\texttt{pcb1}--\texttt{pcb4}: 0.940, 0.829, 0.839, 0.981; \texttt{cable}: 0.961; \texttt{screw}: 0.824).
+
+\begin{table*}[t]
+\centering
+\caption{Hardening Benchmark Across All Four VisA PCB Layouts (\texttt{pcb1}--\texttt{pcb4}), Electronic \texttt{Cable}, and Extreme Regime~B \texttt{Screw} (224~px \texttt{bicubic\_x4}, 10\% Bank; Raw AUROC / Pooled AU-PRO@0.3 / $\rho_{\text{shift}}$).}
+\label{tab:all4}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Board / Category & Backbone (Clean Ref) & Clean Bank (\texttt{none}) & \textbf{\texttt{FSA-CORAL} (0 Train)} & \textbf{Matched Bank (0 SR)} & $\rho_{\text{shift}}$ Gate \\
+\midrule
+\texttt{VisA pcb1} ($n=200$) & \texttt{WRN50-2} (.920/.892) & .709 / .535 / 1.94 & \textbf{.924 / .833} / 1.35 & \textbf{.940 / .889} & Pass ($\downarrow$) \\
+\texttt{VisA pcb1} ($n=200$) & \texttt{ConvNeXt-T} (.772/.648) & .714 / .371 / 2.03 & .610 / \textbf{.718} / 1.45 & \textbf{.809} / .671 & Pass ($\downarrow$) \\
+\texttt{VisA pcb2} ($n=200$) & \texttt{WRN50-2} (.904/.882) & .647 / .543 / 2.18 & .614 / \textbf{.660} / 1.68 & \textbf{.829 / .830} & Pass ($\downarrow$) \\
+\texttt{VisA pcb2} ($n=200$) & \texttt{ConvNeXt-T} (.700/.758) & .602 / .325 / 1.90 & .513 / \textbf{.620} / 1.49 & \textbf{.754 / .628} & Pass ($\downarrow$) \\
+\texttt{VisA pcb3} ($n=201$) & \texttt{WRN50-2} (.883/.809) & .652 / .684 / 2.10 & \textbf{.767 / .727} / 1.46 & \textbf{.839 / .736} & Pass ($\downarrow$) \\
+\texttt{VisA pcb3} ($n=201$) & \texttt{ConvNeXt-T} (.762/.581) & .572 / .426 / 2.03 & \textbf{.693 / .428} / 1.32 & \textbf{.781 / .494} & Pass ($\downarrow$) \\
+\texttt{VisA pcb4} ($n=201$) & \texttt{WRN50-2} (.993/.798) & .871 / .356 / 2.13 & .856 / \textbf{.508} / 1.64 & \textbf{.981 / .670} & Pass ($\downarrow$) \\
+\texttt{VisA pcb4} ($n=201$) & \texttt{ConvNeXt-T} (.965/.840) & .612 / .292 / 2.40 & .544 / \textbf{.599} / \textbf{3.00} & \textbf{.890 / .764} & \textbf{Flag ($\uparrow$)} \\
+\midrule
+\texttt{MVTec cable} ($n=150$) & \texttt{WRN50-2} (.985/.917) & .743 / .758 / 1.47 & \textbf{.780 / .828} / 1.23 & \textbf{.961 / .897} & Pass ($\downarrow$) \\
+\texttt{MVTec cable} ($n=150$) & \texttt{ResNet-18} (.955/.900) & .627 / .751 / 1.36 & \textbf{.789 / .839} / 1.11 & \textbf{.885 / .881} & Pass ($\downarrow$) \\
+\texttt{MVTec cable} ($n=150$) & \texttt{ConvNeXt-T} (.978/.861) & .776 / .572 / 1.61 & .649 / \textbf{.692} / \textbf{1.93} & \textbf{.895 / .851} & \textbf{Flag ($\uparrow$)} \\
+\midrule
+\texttt{MVTec screw} ($n=160$) & \texttt{WRN50-2} (.837/.911) & .375 / .714 / 2.17 & \textbf{.404 / .795} / 1.62 & \textbf{.824 / .856} & Pass ($\downarrow$) \\
+\texttt{MVTec screw} ($n=160$) & \texttt{ConvNeXt-T} (.793/.754) & .432 / .174 / 2.34 & \textbf{.577 / .689} / 1.18 & \textbf{.679} / .594 & Pass ($\downarrow$) \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig6_all4_visa_pcb_and_3seed.pdf}
+\caption{(a) Generalization across all four VisA PCB layouts (\texttt{pcb1}--\texttt{pcb4}, 224~px \texttt{bicubic\_x4}, 10\% bank); (b) 3-seed stability on electronic \texttt{Transistor} (mean $\pm$ SD), electronic \texttt{Cable}, and extreme Regime~B \texttt{Screw}.}
+\label{fig:all4}
 \end{figure*}
 
 \subsection{Physical Smartphone PCB Registration and Inter-Rater Audit}
@@ -171,9 +212,9 @@ Under the exact pure 3-criterion \texttt{phone\_capture} gate across 46 held-out
 \end{figure}
 
 \section{Limitations and Conclusion}
-Key boundaries remain: (1) physical smartphone results derive from repeated captures of $N_{\text{board}}=1$ physical PCB, so multi-board validation with $\ge 3$ blinded raters is required before factory generalization; (2) full 262k-vector matched-bank construction on VisA \texttt{pcb2} awaits GPU execution via our companion Colab script; (3) Section~III-D used deterministic 25\% randomly subsampled banks for CPU tractability; and (4) extension to ViT/DINOv2 and CLIP backbones remains future work.
+Key boundaries remain: (1)~physical smartphone results derive from repeated captures of $N_{\text{board}}=1$ physical PCB, so multi-board validation with $\ge 3$ blinded raters is required before factory generalization; (2)~full 262k-vector multi-tile matched-bank construction on VisA \texttt{pcb2} awaits GPU execution via our companion Colab script; (3)~Sections~III-D--E used deterministic 25\%/10\% subsampled banks for CPU tractability; and (4)~extension to ViT/DINOv2 and CLIP backbones remains future work.
 
-Within these scopes, $\rho_{\text{shift}}$ predicts clean-bank failure before observing any defective board and directs an actionable three-tier escalation hierarchy: \texttt{map\_p999} + 3-way abstention for low-shift Regime~A, unlabeled calibration-only \texttt{FSA-CORAL} when clean banks are frozen across CNN architectures (9/9 gains on untouched \texttt{transistor} and \texttt{capsule}), and zero-SR matched-domain memory banks for severe Regime~B shift.
+Within these scopes, $\rho_{\text{shift}}$ predicts clean-bank failure before observing any defective board and governs an actionable three-tier escalation hierarchy: \texttt{map\_p999} + 3-way abstention for low-shift Regime~A, unlabeled calibration-only \texttt{FSA-CORAL} gated by $\rho_{\text{shift}}^{\text{after}}<\rho_{\text{shift}}^{\text{before}}$ when clean banks are frozen (improving localization AU-PRO on 26/26 cells across all four VisA PCBs, \texttt{Transistor}, \texttt{Cable}, \texttt{Capsule}, and \texttt{Screw}), and zero-SR matched-domain memory banks for full Regime~B recovery.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

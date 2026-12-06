@@ -56,3 +56,33 @@ def test_fsa_coral_recovers_mean_and_covariance():
     cov_b = torch.cov(bank.T)
     cov_a = torch.cov(aligned.T)
     assert float((cov_a - cov_b).abs().mean()) < 0.05
+
+
+def test_clahe_sift_registration_under_illumination_and_perspective_shift():
+    import cv2
+    from pcb_tworegime import register_pcb_clahe_sift
+
+    rng = np.random.default_rng(42)
+    h, w = 320, 320
+    # Rich synthetic PCB-like trace & pad texture
+    ref = np.full((h, w, 3), (35, 90, 30), dtype=np.uint8)
+    for _ in range(90):
+        x1, y1 = int(rng.integers(20, w - 20)), int(rng.integers(20, h - 20))
+        x2, y2 = int(rng.integers(20, w - 20)), int(rng.integers(20, h - 20))
+        cv2.line(ref, (x1, y1), (x2, y2), (180, 210, 175), int(rng.integers(1, 3)))
+        cv2.circle(ref, (x1, y1), int(rng.integers(3, 8)), (215, 220, 210), -1)
+
+    # Apply known rotation + translation + severe cross-lighting brightness/contrast shift
+    M = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), 4.5, 0.96)
+    M[0, 2] += 8.0
+    M[1, 2] -= 6.0
+    qry = cv2.warpAffine(ref, M, (w, h), borderMode=cv2.BORDER_REPLICATE)
+    # Non-uniform directional lighting gradient simulating L0 -> L1 shift
+    grad_light = np.linspace(0.45, 1.35, w, dtype=np.float32)[None, :, None]
+    qry_lit = np.clip(qry.astype(np.float32) * grad_light + 12.0, 0, 255).astype(np.uint8)
+
+    res = register_pcb_clahe_sift(ref, qry_lit)
+    assert res.accepted is True
+    assert res.inliers >= 30
+    assert res.reproj_median_px <= 1.5
+    assert res.grad_ncc >= 0.70
