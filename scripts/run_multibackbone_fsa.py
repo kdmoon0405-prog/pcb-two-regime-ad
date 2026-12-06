@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import torch
 from PIL import Image
-from sklearn.metrics import roc_auc_score
+from scipy.stats import rankdata
 
 from pcb_tworegime import (
     MultiBackboneExtractor,
@@ -31,6 +31,16 @@ from pcb_tworegime import (
     subsample_bank,
     upsample_smooth_maps,
 )
+
+
+def binary_roc_auc(y_true: np.ndarray, scores: np.ndarray) -> float:
+    y = np.asarray(y_true, dtype=int)
+    pos = y == 1
+    n_pos, n_neg = int(pos.sum()), int((~pos).sum())
+    if n_pos == 0 or n_neg == 0:
+        return 0.5
+    ranks = rankdata(scores)
+    return float((ranks[pos].sum() - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg))
 
 
 def load_rgb_224(path: Path) -> Image.Image:
@@ -59,7 +69,7 @@ def eval_scores(cal_raw: np.ndarray, tst_raw: np.ndarray, y_test: np.ndarray, cl
         tp = int(((pred == 1) & (y_test == 1)).sum())
         fp = int(((pred == 1) & (y_test == 0)).sum())
         fn = int(((pred == 0) & (y_test == 1)).sum())
-        res[f"auroc_{sn}"] = round(float(roc_auc_score(y_test, sc_tst[sn])), 4)
+        res[f"auroc_{sn}"] = round(binary_roc_auc(y_test, sc_tst[sn]), 4)
         res[f"f1_q99_{sn}"] = round(2 * tp / max(2 * tp + fp + fn, 1), 4)
         res[f"fn_q99_{sn}"] = fn
     return res
