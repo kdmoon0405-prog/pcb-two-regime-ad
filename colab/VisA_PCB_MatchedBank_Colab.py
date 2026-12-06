@@ -1,18 +1,22 @@
 # -*- coding: utf-8 -*-
-"""Turnkey Google Colab T4/L4 GPU Script for VisA PCB Matched-Domain Memory Bank (2x2).
+"""Turnkey Google Colab T4/L4 GPU Script for VisA PCB Matched-Domain Memory Bank (2x2 or 3x3).
 
-Closes the final GPU gap for the PCB journal paper:
-  - Builds Bicubic-x4 matched bank and SwinIR-x4 matched bank on VisA pcb2 (721 normal-fit parents,
-    native 224x224 tiled patches, 262,144 x 1024 float32 coreset/subsampled bank, WRN50 layer2+3).
+Extends the PCB matched-domain evaluation to full native multi-tile VisA pcb2:
+  - Evaluates Clean and Bicubic-x4 matched memory banks on VisA pcb2 (721 normal-fit parents,
+    native 224x224 tiled patches, 262,144 x 1024 float32 subsampled bank, WRN50 layer2+3).
+  - Optionally includes pre-generated SwinIR-x4 board images when `--swinir-dir` is supplied
+    (mirroring the `Data/Images/{Normal,Anomaly}` filenames or a flat folder of matching stems).
   - Evaluates all 380 calibration+test boards (180 cal normal, 100 test normal, 100 test anomaly)
-    using batched GPU exact L2 (torch.cdist / matmul on CUDA -> ~15-25 min on T4 instead of 54.7h CPU).
-  - Computes BOTH raw_score (tile max) AND frozen map_p999 (top-0.1% spatial quantile) +
-    strict calibration-only q0.99 / 3-way (q90, q99] REVIEW + AU-PRO@0.3 + label-free rho_shift!
+    using batched GPU exact L2 (torch.cdist / matmul on CUDA -> ~15-25 min on T4).
+  - Computes BOTH raw_score (tile max) AND frozen map_p999 (top-0.1% spatial quantile)
+    for strict calibration-only threshold and 3-way triage analysis.
 
 Usage in Google Colab (T4 / L4 / A100 runtime):
-  1. Upload VisA pcb2 dataset + SwinIR checkpoint (or mount Google Drive).
-  2. Set VISA_ROOT and SWINIR_CKPT paths below.
-  3. Run: !python VisA_PCB_MatchedBank_Colab.py --out /content/drive/MyDrive/pcb_matched_bank_out
+  1. Upload VisA pcb2 dataset (and optionally pre-generated SwinIR-x4 images) or mount Google Drive.
+  2. Run Clean + Bicubic-x4 2x2:
+       !python VisA_PCB_MatchedBank_Colab.py --visa-pcb2 /content/VisA/pcb2 --out /content/out
+  3. Run Clean + Bicubic-x4 + SwinIR-x4 3x3:
+       !python VisA_PCB_MatchedBank_Colab.py --visa-pcb2 /content/VisA/pcb2 --swinir-dir /content/swinir_pcb2 --out /content/out
 """
 from __future__ import annotations
 
@@ -89,9 +93,24 @@ def degrade_bicubic_x4(img: Image.Image) -> Image.Image:
     return lr.resize((w, h), Image.Resampling.BICUBIC)
 
 
+def resolve_swinir_path(orig_path: Path, visa_root: Path, swinir_dir: Path) -> Path:
+    """Locate pre-generated SwinIR-x4 image matching `orig_path` under `swinir_dir`."""
+    rel = orig_path.relative_to(visa_root)
+    for cand in (
+        swinir_dir / rel,
+        swinir_dir / rel.with_suffix(".png"),
+        swinir_dir / orig_path.name,
+        swinir_dir / f"{orig_path.stem}.png",
+    ):
+        if cand.exists():
+            return cand
+    raise FileNotFoundError(f"SwinIR-x4 image for {orig_path.name} not found under {swinir_dir}")
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Colab T4/L4 GPU VisA PCB Matched-Bank 2x2 Runner")
+    ap = argparse.ArgumentParser(description="Colab T4/L4 GPU VisA PCB Matched-Bank Runner")
     ap.add_argument("--visa-pcb2", type=Path, required=True, help="Path to VisA/pcb2 folder")
+    ap.add_argument("--swinir-dir", type=Path, default=None, help="Optional folder of pre-generated SwinIR-x4 board images")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--bank-size", type=int, default=262144)
     ap.add_argument("--seed", type=int, default=11)
@@ -99,7 +118,10 @@ def main():
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    print(f"Device: {args.device} | VisA pcb2: {args.visa_pcb2}")
+    domains = ["clean", "bicubic_x4"]
+    if args.swinir_dir is not None:
+        domains.append("swinir_x4")
+    print(f"Device: {args.device} | VisA pcb2: {args.visa_pcb2} | Domains: {domains}")
     norm_dir = args.visa_pcb2 / "Data" / "Images" / "Normal"
     anom_dir = args.visa_pcb2 / "Data" / "Images" / "Anomaly"
     normals = sorted(norm_dir.glob("*.JPG"))
@@ -115,9 +137,13 @@ def main():
     extractor = WRN50PatchExtractor(args.device)
 
     def extract_board_tiles(path: Path, variant: str) -> tuple[torch.Tensor, tuple[int, int], list[tuple[int, int]]]:
-        im = Image.open(path).convert("RGB")
-        if variant == "bicubic_x4":
-            im = degrade_bicubic_x4(im)
+        if variant == "swinir_x4":
+            assert args.swinir_dir is not None
+            im = Image.open(resolve_swinir_path(path, args.visa_pcb2, args.swinir_dir)).convert("RGB")
+        else:
+            im = Image.open(path).convert("RGB")
+            if variant == "bicubic_x4":
+                im = degrade_bicubic_x4(im)
         arr = np.asarray(im, dtype=np.float32) / 255.0
         h, w = arr.shape[:2]
         coords = tile_coords(h, w, 224, 168)
@@ -125,7 +151,7 @@ def main():
         ten = torch.from_numpy(crops).permute(0, 3, 1, 2).to(args.device)
         return ten, (h, w), coords
 
-    for bank_dom in ("clean", "bicubic_x4"):
+    for bank_dom in domains:
         t0 = time.perf_counter()
         # Reservoir / uniform subsample to args.bank_size vectors across fit_imgs
         per_board = max(1, args.bank_size // len(fit_imgs))
@@ -140,7 +166,7 @@ def main():
         bank = torch.cat(bank_chunks, dim=0).to(args.device)
         print(f"Built bank={bank_dom} shape={tuple(bank.shape)} in {time.perf_counter()-t0:.1f}s", flush=True)
 
-        for q_dom in ("clean", "bicubic_x4"):
+        for q_dom in domains:
             rows = []
             for split_name, plist, lbl in [("calibration", cal_imgs, 0), ("test", tst_norm, 0), ("test", tst_anom, 1)]:
                 for p in plist:

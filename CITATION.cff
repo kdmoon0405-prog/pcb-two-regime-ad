@@ -1,9 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this software, analysis pipeline, or blinded evaluation kit, please cite the accompanying manuscript."
-title: "Two-Regime Domain-Shift Diagnostics, Feature-Space Alignment, and Operating-Point Calibration for Super-Resolved Visual PCB Anomaly Inspection"
-version: 2.0.0
+title: "When Does Super-Resolution Help Visual PCB Anomaly Inspection? A Two-Regime Domain-Shift Diagnostic, Unlabeled Feature-Space Alignment, and Real-Board Capture Audit"
+authors:
+  - family-names: Moon
+    given-names: Kyungdon
+version: 4.0.0
 date-released: 2026-12-06
 license: MIT
+repository-code: "https://github.com/kdmoon0405-prog/pcb-two-regime-ad"
 keywords:
   - printed circuit board inspection
   - industrial anomaly detection
