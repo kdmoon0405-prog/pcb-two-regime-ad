@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, analysis pipeline, or blinded evaluation kit, please cite the accompanying manuscript."
+title: "Two-Regime Domain-Shift Diagnostics, Feature-Space Alignment, and Operating-Point Calibration for Super-Resolved Visual PCB Anomaly Inspection"
+version: 2.0.0
+date-released: 2026-12-06
+license: MIT
+keywords:
+  - printed circuit board inspection
+  - industrial anomaly detection
+  - PatchCore
+  - super-resolution
+  - domain shift
+  - conformal prediction
+  - image registration

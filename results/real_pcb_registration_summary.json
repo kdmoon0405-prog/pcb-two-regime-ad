@@ -1,0 +1,206 @@
+{
+  "n_eval": 46,
+  "elapsed_s": 303.32,
+  "strict_gate": {
+    "work_long_side": 1024,
+    "inliers_min": 30,
+    "inlier_ratio_min": 0.25,
+    "reproj_median_max_px": 1.5,
+    "ransac_threshold_px": 2.0,
+    "grad_ncc_min": 0.3
+  },
+  "historical_fixed_v03_aligned": {
+    "count": 15,
+    "pct": 32.6,
+    "total": "15/46 (32.6%)",
+    "by_light": {
+      "L0": "15/23",
+      "L1": "0/23"
+    },
+    "by_condition": {
+      "clear": "12/35",
+      "lowlight": "3/5",
+      "blur": "0/6"
+    }
+  },
+  "historical_dev_samelight_aligned": {
+    "count": 38,
+    "pct": 82.6,
+    "total": "38/46 (82.6%)",
+    "by_light": {
+      "L0": "15/23",
+      "L1": "23/23"
+    },
+    "by_condition": {
+      "clear": "34/35",
+      "lowlight": "3/5",
+      "blur": "1/6"
+    }
+  },
+  "repro_skimage_orb_l0": {
+    "count": 15,
+    "pct": 32.6,
+    "total": "15/46 (32.6%)",
+    "by_light": {
+      "L0": "15/23",
+      "L1": "0/23"
+    },
+    "by_condition": {
+      "clear": "12/35",
+      "lowlight": "3/5",
+      "blur": "0/6"
+    }
+  },
+  "repro_skimage_orb_same": {
+    "count": 38,
+    "pct": 82.6,
+    "total": "38/46 (82.6%)",
+    "by_light": {
+      "L0": "15/23",
+      "L1": "23/23"
+    },
+    "by_condition": {
+      "clear": "34/35",
+      "lowlight": "3/5",
+      "blur": "1/6"
+    }
+  },
+  "strict_cv_orb_l0_only": {
+    "count": 45,
+    "pct": 97.8,
+    "total": "45/46 (97.8%)",
+    "by_light": {
+      "L0": "23/23",
+      "L1": "22/23"
+    },
+    "by_condition": {
+      "clear": "35/35",
+      "lowlight": "5/5",
+      "blur": "5/6"
+    }
+  },
+  "strict_cv_orb_same_light": {
+    "count": 46,
+    "pct": 100.0,
+    "total": "46/46 (100.0%)",
+    "by_light": {
+      "L0": "23/23",
+      "L1": "23/23"
+    },
+    "by_condition": {
+      "clear": "35/35",
+      "lowlight": "5/5",
+      "blur": "6/6"
+    }
+  },
+  "proposed_illum_inv_L0_only_crosslight": {
+    "count": 46,
+    "pct": 100.0,
+    "total": "46/46 (100.0%)",
+    "by_light": {
+      "L0": "23/23",
+      "L1": "23/23"
+    },
+    "by_condition": {
+      "clear": "35/35",
+      "lowlight": "5/5",
+      "blur": "6/6"
+    }
+  },
+  "proposed_illum_inv_same_light": {
+    "count": 46,
+    "pct": 100.0,
+    "total": "46/46 (100.0%)",
+    "by_light": {
+      "L0": "23/23",
+      "L1": "23/23"
+    },
+    "by_condition": {
+      "clear": "35/35",
+      "lowlight": "5/5",
+      "blur": "6/6"
+    }
+  },
+  "stage_usage_l0": {
+    "clahe_sift": 46
+  },
+  "stage_usage_same": {
+    "clahe_sift": 46
+  },
+  "strict_ncc_sweep": {
+    "ncc>=0.50": {
+      "cv_orb_l0": 44,
+      "prop_l0": 45,
+      "cv_orb_same": 45,
+      "prop_same": 45
+    },
+    "ncc>=0.65": {
+      "cv_orb_l0": 39,
+      "prop_l0": 40,
+      "cv_orb_same": 39,
+      "prop_same": 40
+    },
+    "ncc>=0.75": {
+      "cv_orb_l0": 23,
+      "prop_l0": 27,
+      "cv_orb_same": 35,
+      "prop_same": 35
+    },
+    "ncc>=0.85": {
+      "cv_orb_l0": 10,
+      "prop_l0": 11,
+      "cv_orb_same": 31,
+      "prop_same": 33
+    }
+  },
+  "paired_ncc_tests": {
+    "ncc_l0_all46_prop_vs_cvorb": {
+      "mean_a": 0.7722,
+      "mean_b": 0.7508,
+      "mean_diff": 0.0213,
+      "ci95": [
+        0.0142,
+        0.0283
+      ],
+      "wins_a": 39,
+      "n": 46,
+      "wilcoxon_p": 8.93081821037881e-06
+    },
+    "ncc_same_all46_prop_vs_cvorb": {
+      "mean_a": 0.8561,
+      "mean_b": 0.8405,
+      "mean_diff": 0.0156,
+      "ci95": [
+        0.0083,
+        0.0226
+      ],
+      "wins_a": 39,
+      "n": 46,
+      "wilcoxon_p": 0.00013126102241377602
+    },
+    "ncc_l0_crosslightL1_23_prop_vs_cvorb": {
+      "mean_a": 0.758,
+      "mean_b": 0.727,
+      "mean_diff": 0.0311,
+      "ci95": [
+        0.0235,
+        0.039
+      ],
+      "wins_a": 22,
+      "n": 23,
+      "wilcoxon_p": 3.7569314297438985e-05
+    },
+    "ncc_same_blur6_prop_vs_cvorb": {
+      "mean_a": 0.5587,
+      "mean_b": 0.5867,
+      "mean_diff": -0.028,
+      "ci95": [
+        -0.0337,
+        -0.0223
+      ],
+      "wins_a": 0,
+      "n": 6,
+      "wilcoxon_p": 0.03125
+    }
+  }
+}
