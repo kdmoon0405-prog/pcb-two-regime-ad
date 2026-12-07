@@ -4,8 +4,8 @@ title: "When Does Super-Resolution Help Visual PCB Anomaly Inspection? A Two-Reg
 authors:
   - family-names: Moon
     given-names: Kyungdon
-version: 4.0.0
-date-released: 2026-12-06
+version: 5.1.0
+date-released: 2026-12-07
 license: MIT
 repository-code: "https://github.com/kdmoon0405-prog/pcb-two-regime-ad"
 keywords:
