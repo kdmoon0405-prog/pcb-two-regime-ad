@@ -2,8 +2,8 @@
 """Portable CLI reproducing multi-backbone PatchCore + unlabeled FSA-CORAL + Matched Bank benchmarks.
 
 Example:
-    python scripts/run_multibackbone_fsa.py --dataset mvtec --root /path/to/MVTecAD --category transistor --backbones wrn50_2 resnet18 convnext_tiny
-    python scripts/run_multibackbone_fsa.py --dataset visa --root /path/to/VisA/visa_pytorch --category pcb1 --backbones wrn50_2 convnext_tiny
+    python scripts/run_multibackbone_fsa.py --dataset mvtec --root /path/to/MVTecAD --category transistor --backbones wrn50_2 resnet18 convnext_tiny swin_tiny
+    python scripts/run_multibackbone_fsa.py --dataset visa --root /path/to/VisA/visa_pytorch --category pcb1 --subsample-frac 0.10 --backbones wrn50_2 convnext_tiny swin_tiny
 """
 from __future__ import annotations
 
@@ -80,7 +80,7 @@ def main() -> None:
     p.add_argument("--dataset", choices=["mvtec", "visa"], required=True)
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--category", type=str, required=True)
-    p.add_argument("--backbones", nargs="+", default=["wrn50_2", "resnet18", "convnext_tiny"])
+    p.add_argument("--backbones", nargs="+", default=["wrn50_2", "resnet18", "convnext_tiny"], help="Choices: wrn50_2, resnet18, convnext_tiny, swin_tiny")
     p.add_argument("--seed", type=int, default=11)
     p.add_argument("--subsample-frac", type=float, default=0.25)
     p.add_argument("--lam", type=float, default=0.1)

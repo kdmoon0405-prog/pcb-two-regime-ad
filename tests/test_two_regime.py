@@ -86,3 +86,18 @@ def test_clahe_sift_registration_under_illumination_and_perspective_shift():
     assert res.inliers >= 30
     assert res.reproj_median_px <= 1.5
     assert res.grad_ncc >= 0.70
+
+
+def test_conformal_small_n_warning_and_coral_subsample():
+    import pytest
+
+    small_cal = np.linspace(0.0, 1.0, 20)
+    with pytest.warns(UserWarning):
+        tau = conformal_upper_threshold(small_cal, alpha=0.01)
+    assert tau == 1.0
+
+    torch.manual_seed(1)
+    big_bank = torch.randn(250, 8)
+    big_cal = big_bank * 1.5 + 1.0
+    mu_b, mu_q, W = fit_fsa_coral(big_bank, big_cal, lam=0.1, max_samples=100, seed=11)
+    assert mu_b.shape == (8,) and mu_q.shape == (8,) and W.shape == (8, 8)

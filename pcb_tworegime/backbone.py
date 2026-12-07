@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Multi-backbone PatchCore feature extractor (WRN50-2, ResNet-18, ConvNeXt-Tiny) and exact L2 NN scoring."""
+"""Multi-backbone PatchCore feature extractor (WRN50-2, ResNet-18, ConvNeXt-Tiny, Swin-Tiny) and exact L2 NN scoring."""
 from __future__ import annotations
 
 import numpy as np
@@ -15,11 +15,12 @@ IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225], dtype=torch.float32).view(1, 
 
 
 class MultiBackboneExtractor:
-    """Extract 28x28 locally pooled intermediate patch embeddings from WRN50-2, ResNet-18, or ConvNeXt-Tiny."""
+    """Extract 28x28 locally pooled intermediate patch embeddings from WRN50-2, ResNet-18, ConvNeXt-Tiny, or Swin-Tiny."""
 
     def __init__(self, backbone_name: str, device: str = "cpu"):
         self.name = backbone_name
         self.device = torch.device(device)
+        self._nhwc_stages = False
         if backbone_name == "wrn50_2":
             net = models.wide_resnet50_2(weights=models.Wide_ResNet50_2_Weights.IMAGENET1K_V1)
             self.stem = nn.Sequential(net.conv1, net.bn1, net.relu, net.maxpool, net.layer1)
@@ -38,6 +39,13 @@ class MultiBackboneExtractor:
             self.stage2 = nn.Sequential(net.features[2], net.features[3])
             self.stage3 = nn.Sequential(net.features[4], net.features[5])
             self.out_dim = 576
+        elif backbone_name == "swin_tiny":
+            net = models.swin_t(weights=models.Swin_T_Weights.IMAGENET1K_V1)
+            self.stem = nn.Sequential(net.features[0], net.features[1])
+            self.stage2 = nn.Sequential(net.features[2], net.features[3])
+            self.stage3 = nn.Sequential(net.features[4], net.features[5])
+            self.out_dim = 576
+            self._nhwc_stages = True
         else:
             raise ValueError(f"Unsupported backbone: {backbone_name}")
 
@@ -57,6 +65,9 @@ class MultiBackboneExtractor:
             h1 = self.stem(x)
             f2 = self.stage2(h1)
             f3 = self.stage3(f2)
+            if self._nhwc_stages:
+                f2 = f2.permute(0, 3, 1, 2).contiguous()
+                f3 = f3.permute(0, 3, 1, 2).contiguous()
             f2p = F.avg_pool2d(f2, kernel_size=3, stride=1, padding=1)
             f3p = F.avg_pool2d(f3, kernel_size=3, stride=1, padding=1)
             f3u = F.interpolate(f3p, size=f2p.shape[-2:], mode="bilinear", align_corners=False)

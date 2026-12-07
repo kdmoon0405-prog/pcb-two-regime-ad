@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Illumination-invariant PCB registration (CLAHE-SIFT + Sobel-SIFT + Blurred-Gradient ECC) under strict 3-criterion gate."""
+"""Illumination-invariant PCB registration (Stage 1 CLAHE-SIFT + Stage 2 Sobel-SIFT fallback) under strict 3-criterion gate.
+
+Note: In the 46-photo physical smartphone audit, Stage 1 (CLAHE-SIFT) alone resolved 46/46 captures
+(0/46 Stage 2 or Stage 3 ECC fallbacks needed).
+"""
 from __future__ import annotations
 
 import math

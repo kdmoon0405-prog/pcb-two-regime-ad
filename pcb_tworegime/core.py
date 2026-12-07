@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import warnings
 import numpy as np
 import torch
 
@@ -29,6 +30,13 @@ def robust_standardize(cal_scores: np.ndarray, test_scores: np.ndarray) -> tuple
 def conformal_upper_threshold(cal_scores: np.ndarray, alpha: float = 0.01) -> float:
     """Finite-sample split-conformal upper threshold at miscoverage level alpha."""
     n = len(cal_scores)
+    if (n + 1) * alpha < 1.0:
+        warnings.warn(
+            f"Calibration size n={n} satisfies (n+1)*alpha={(n + 1) * alpha:.3f} < 1; "
+            f"returning sample max achieves finite-sample miscoverage bound 1/(n+1)={1.0 / (n + 1):.4f} > alpha={alpha}.",
+            UserWarning,
+            stacklevel=2,
+        )
     k = min(n, max(1, int(math.ceil((n + 1) * (1.0 - alpha)))))
     return float(np.sort(cal_scores)[k - 1])
 
@@ -53,10 +61,18 @@ def fit_fsa_coral(
     clean_bank: torch.Tensor,
     cal_query_feats: torch.Tensor,
     lam: float = 0.1,
+    max_samples: int | None = 20000,
+    seed: int = 11,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Fit unlabeled second-order shrinkage-CORAL feature adapter strictly from clean bank and normal calibration split."""
     B = clean_bank.double()
     Q = cal_query_feats.reshape(-1, clean_bank.shape[1]).double()
+    if max_samples is not None:
+        rng = np.random.default_rng(seed)
+        if B.shape[0] > max_samples:
+            B = B[rng.choice(B.shape[0], size=max_samples, replace=False)]
+        if Q.shape[0] > max_samples:
+            Q = Q[rng.choice(Q.shape[0], size=max_samples, replace=False)]
     mu_b = B.mean(dim=0)
     mu_q = Q.mean(dim=0)
     Bc = B - mu_b
