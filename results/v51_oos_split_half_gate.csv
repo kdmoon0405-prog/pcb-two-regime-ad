@@ -1,0 +1,13 @@
+dataset,category,backbone,n_cal_fit,n_cal_gate,none_auroc,coral_half_auroc,d_auroc,none_aupro,coral_half_aupro,d_aupro,rho_before_insample,rho_after_insample,gate_insample,rho_before_oos,rho_after_oos,gate_oos,gate_agreement,elapsed_s
+visa_pcb,pcb1,wrn50_2,30,30,0.709,0.9224,0.2134,0.5352,0.8326,0.2974,1.9507,1.3672,True,1.9469,1.3472,True,True,341.5
+visa_pcb,pcb1,convnext_tiny,30,30,0.7136,0.6309,-0.0827,0.3714,0.7177,0.3463,2.0507,1.4586,True,2.018,1.401,True,True,148.0
+visa_pcb,pcb2,wrn50_2,30,30,0.6469,0.6182,-0.0287,0.5428,0.6599,0.1171,2.2182,1.7229,True,2.1633,1.6698,True,True,240.3
+visa_pcb,pcb2,convnext_tiny,30,30,0.6022,0.5122,-0.09,0.3245,0.6142,0.2897,1.8852,1.4934,True,1.911,1.9623,False,False,130.5
+visa_pcb,pcb4,wrn50_2,30,30,0.8712,0.855,-0.0162,0.3559,0.507,0.1511,2.1401,1.6553,True,2.1237,1.6277,True,True,223.5
+visa_pcb,pcb4,convnext_tiny,30,30,0.6121,0.5452,-0.0669,0.2919,0.5958,0.3039,2.409,3.0191,False,2.3912,3.0063,False,True,125.7
+mvtec_ad,cable,wrn50_2,22,23,0.7425,0.7742,0.0317,0.7577,0.8262,0.0685,1.4572,1.2114,True,1.4811,1.2453,True,True,169.9
+mvtec_ad,cable,convnext_tiny,22,23,0.7764,0.6467,-0.1297,0.5715,0.6924,0.1209,1.5862,1.9558,False,1.5894,1.9191,False,True,102.9
+mvtec_ad,transistor,wrn50_2,21,22,0.8117,0.97,0.1583,0.7599,0.8668,0.1069,1.6302,1.2502,True,1.6537,1.2988,True,True,131.0
+mvtec_ad,transistor,convnext_tiny,21,22,0.6342,0.7508,0.1166,0.4173,0.6857,0.2684,2.2851,1.3507,True,2.0883,1.3846,True,True,80.2
+mvtec_ad,pill,wrn50_2,26,27,0.7455,0.8232,0.0777,0.8047,0.8554,0.0507,1.2731,1.0896,True,1.2318,1.0716,True,True,211.6
+mvtec_ad,pill,convnext_tiny,26,27,0.302,0.7785,0.4765,0.0301,0.8158,0.7857,3.7045,1.1415,True,3.6574,1.176,True,True,144.0
