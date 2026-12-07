@@ -223,17 +223,25 @@ def find_visa_root(base_dir: Path) -> Path:
 def run_exp1_softreel_gpu(sr_repo: Path, out_dir: Path, device: str, n_warmup: int = 10, n_iters: int = 60) -> dict:
     print("\n================ EXP 1: SoftReel CUDA Real-Time Benchmark ================", flush=True)
     sys.path.insert(0, str(sr_repo))
-    from softreel_cmtep.core import DifferentiableCMTEPLayer, SafeNetRefiner, red_excess, rgb_to_y
+    from softreel_cmtep.core import DifferentiableCMTEPLayer, SafeNetRefiner
 
+    def rgb_to_y(x: torch.Tensor) -> torch.Tensor:
+        return DifferentiableCMTEPLayer.lum(x)
+
+    def red_excess(x: torch.Tensor) -> torch.Tensor:
+        return torch.clamp(DifferentiableCMTEPLayer.ered_signed(x), min=0.0)
+
+    delta_y = 18.0 / 200.0
+    delta_r = 15.0 / 320.0
     ckpt_path = sr_repo / "checkpoints" / "safenet_diffcmtep_v5_gated.pt"
     refiner = SafeNetRefiner(ch=28, residual_gate=True).to(device).eval()
     if ckpt_path.exists():
-        sd = torch.load(ckpt_path, map_location=device, weights_only=True)
+        sd = torch.load(ckpt_path, map_location=device, weights_only=False)
         refiner.load_state_dict(sd, strict=True)
         ckpt_loaded = True
     else:
         ckpt_loaded = False
-    layer = DifferentiableCMTEPLayer(delta_y=0.10, delta_r=0.05, W=5, cs=4.6).to(device).eval()
+    layer = DifferentiableCMTEPLayer(duv_step=0.16 / 3.0, delta_r=delta_r, cliff_ratio=4.6).to(device).eval()
 
     dev_name = torch.cuda.get_device_name(0) if device == "cuda" else "CPU"
     resolutions = [
@@ -279,10 +287,10 @@ def run_exp1_softreel_gpu(sr_repo: Path, out_dir: Path, device: str, n_warmup: i
                     sync()
                     t0 = time.perf_counter()
                     # Ring interval [max - delta, min + delta]
-                    y_hi = (y_ring.amin(dim=0, keepdim=True) + 0.10).clamp(0.0, 1.0)
-                    y_lo = (y_ring.amax(dim=0, keepdim=True) - 0.10).clamp(0.0, 1.0)
-                    er_hi = (er_ring.amin(dim=0, keepdim=True) + 0.05).clamp(0.0, 1.0)
-                    er_lo = (er_ring.amax(dim=0, keepdim=True) - 0.05).clamp(0.0, 1.0)
+                    y_hi = (y_ring.amin(dim=0, keepdim=True) + delta_y).clamp(0.0, 1.0)
+                    y_lo = (y_ring.amax(dim=0, keepdim=True) - delta_y).clamp(0.0, 1.0)
+                    er_hi = (er_ring.amin(dim=0, keepdim=True) + delta_r).clamp(0.0, 1.0)
+                    er_lo = (er_ring.amax(dim=0, keepdim=True) - delta_r).clamp(0.0, 1.0)
 
                     if mode == "cmtep_kkt_fp32":
                         out = layer(x_in, P, y_lo, y_hi, er_lo, er_hi, enable_kkt=True)
@@ -382,14 +390,17 @@ class DINOv2PatchExtractor(torch.nn.Module):
         for i in range(0, len(imgs_rgb_u8), batch):
             arr = np.stack(imgs_rgb_u8[i : i + batch], axis=0).astype(np.float32) / 255.0
             x = (torch.from_numpy(arr).permute(0, 3, 1, 2).to(self.device) - self.mean) / self.std
-            feats = self.model.forward_intermediates(
-                x,
-                indices=[7, 11],
-                return_prefix_tokens=False,
-                norm=True,
-                output_fmt="NCHW",
-                intermediates_only=True,
-            )
+            if hasattr(self.model, "forward_intermediates"):
+                feats = self.model.forward_intermediates(
+                    x,
+                    indices=[7, 11],
+                    return_prefix_tokens=False,
+                    norm=True,
+                    output_fmt="NCHW",
+                    intermediates_only=True,
+                )
+            else:
+                feats = self.model.get_intermediate_layers(x, n=[7, 11], reshape=True, norm=True)
             f_mid = F.avg_pool2d(feats[0], kernel_size=3, stride=1, padding=1)
             f_deep = F.avg_pool2d(feats[1], kernel_size=3, stride=1, padding=1)
             cat = torch.cat([f_mid, f_deep], dim=1)  # [B, 768, 16, 16]
