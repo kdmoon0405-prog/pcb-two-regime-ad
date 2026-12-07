@@ -1,0 +1,170 @@
+{
+  "dataset": "VisA pcb2 native 1404x1070 multi-tile (224x224, stride 168, 63 tiles/board)",
+  "backbone": "wide_resnet50_2_layer2_3_1024d",
+  "bank_size": 262144,
+  "seed": 11,
+  "split": {
+    "fit": 721,
+    "cal": 180,
+    "test_normal": 100,
+    "test_anomaly": 100
+  },
+  "pro_eval_resolution": [
+    267,
+    351
+  ],
+  "cells": [
+    {
+      "bank_domain": "clean",
+      "query_domain": "clean",
+      "bank_vectors": 262144,
+      "rho_shift": 1.0,
+      "pooled_aupro_03": 0.937,
+      "raw": {
+        "auroc": 0.983,
+        "f1_q99": 0.895,
+        "fn_q99": 19,
+        "fp_q99": 0,
+        "review_count": 19,
+        "review_rate": 0.095,
+        "auto_fn": 7,
+        "auto_fp": 0
+      },
+      "map_max": {
+        "auroc": 0.9903,
+        "f1_q99": 0.8764,
+        "fn_q99": 22,
+        "fp_q99": 0,
+        "review_count": 24,
+        "review_rate": 0.12,
+        "auto_fn": 5,
+        "auto_fp": 0
+      },
+      "map_p999": {
+        "auroc": 0.9851,
+        "f1_q99": 0.9247,
+        "fn_q99": 14,
+        "fp_q99": 0,
+        "review_count": 17,
+        "review_rate": 0.085,
+        "auto_fn": 4,
+        "auto_fp": 0
+      },
+      "elapsed_s": 1363.2
+    },
+    {
+      "bank_domain": "clean",
+      "query_domain": "bicubic_x4",
+      "bank_vectors": 262144,
+      "rho_shift": 1.1355,
+      "pooled_aupro_03": 0.914,
+      "raw": {
+        "auroc": 0.9806,
+        "f1_q99": 0.8571,
+        "fn_q99": 25,
+        "fp_q99": 0,
+        "review_count": 24,
+        "review_rate": 0.12,
+        "auto_fn": 6,
+        "auto_fp": 0
+      },
+      "map_max": {
+        "auroc": 0.9813,
+        "f1_q99": 0.8715,
+        "fn_q99": 22,
+        "fp_q99": 1,
+        "review_count": 23,
+        "review_rate": 0.115,
+        "auto_fn": 6,
+        "auto_fp": 1
+      },
+      "map_p999": {
+        "auroc": 0.98,
+        "f1_q99": 0.9305,
+        "fn_q99": 13,
+        "fp_q99": 0,
+        "review_count": 12,
+        "review_rate": 0.06,
+        "auto_fn": 6,
+        "auto_fp": 0
+      },
+      "elapsed_s": 1376.0
+    },
+    {
+      "bank_domain": "bicubic_x4",
+      "query_domain": "clean",
+      "bank_vectors": 262144,
+      "rho_shift": 1.1551,
+      "pooled_aupro_03": 0.9056,
+      "raw": {
+        "auroc": 0.9545,
+        "f1_q99": 0.8603,
+        "fn_q99": 23,
+        "fp_q99": 2,
+        "review_count": 19,
+        "review_rate": 0.095,
+        "auto_fn": 12,
+        "auto_fp": 2
+      },
+      "map_max": {
+        "auroc": 0.9751,
+        "f1_q99": 0.8889,
+        "fn_q99": 20,
+        "fp_q99": 0,
+        "review_count": 25,
+        "review_rate": 0.125,
+        "auto_fn": 6,
+        "auto_fp": 0
+      },
+      "map_p999": {
+        "auroc": 0.9657,
+        "f1_q99": 0.9071,
+        "fn_q99": 17,
+        "fp_q99": 0,
+        "review_count": 13,
+        "review_rate": 0.065,
+        "auto_fn": 10,
+        "auto_fp": 0
+      },
+      "elapsed_s": 1366.1
+    },
+    {
+      "bank_domain": "bicubic_x4",
+      "query_domain": "bicubic_x4",
+      "bank_vectors": 262144,
+      "rho_shift": 0.9891,
+      "pooled_aupro_03": 0.9306,
+      "raw": {
+        "auroc": 0.9777,
+        "f1_q99": 0.7952,
+        "fn_q99": 34,
+        "fp_q99": 0,
+        "review_count": 34,
+        "review_rate": 0.17,
+        "auto_fn": 8,
+        "auto_fp": 0
+      },
+      "map_max": {
+        "auroc": 0.9835,
+        "f1_q99": 0.7952,
+        "fn_q99": 34,
+        "fp_q99": 0,
+        "review_count": 37,
+        "review_rate": 0.185,
+        "auto_fn": 7,
+        "auto_fp": 0
+      },
+      "map_p999": {
+        "auroc": 0.9852,
+        "f1_q99": 0.8901,
+        "fn_q99": 19,
+        "fp_q99": 1,
+        "review_count": 19,
+        "review_rate": 0.095,
+        "auto_fn": 6,
+        "auto_fp": 1
+      },
+      "elapsed_s": 1379.5
+    }
+  ]
+}
