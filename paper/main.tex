@@ -35,7 +35,40 @@ We unify these findings under a \textbf{label-free shift risk diagnostic ($\rho_
 \item \textbf{Tier 3 (Severe Regime~B):} Domain-matched memory-bank reconstruction in the native degraded query domain (no SR required).
 \end{enumerate}
 
+\section{Related Work and Measurement Context}
+Automated optical inspection (AOI) of printed circuit boards (PCBs) and industrial assemblies operates as a coupled measurement chain spanning camera optics, illumination geometry, geometric registration, anomaly scoring, and calibrated accept/reject decision rules. Standard unsupervised benchmarks---MVTec AD~\cite{bergmann2019mvtec,bergmann2021mvtec} and VisA~\cite{zou2022visa}---popularized memory-bank patch-embedding detectors such as PatchCore~\cite{roth2022patchcore} built on pretrained CNNs~\cite{he2016resnet,zagoruyko2016wrn,liu2022convnext} and Vision Transformers~\cite{liu2021swin,oquab2024dinov2}. When field optics suffer resolution loss, blur, or compression, neural super-resolution (SR) restorers~\cite{liang2021swinir,wang2021realesrgan} are often prepended; however, the perception--distortion tradeoff~\cite{blau2018tradeoff,zhang2018lpips} implies that PSNR- or LPIPS-optimal reconstructions can still induce feature-space distribution shift relative to a clean memory bank. Second-order covariance alignment (CORAL)~\cite{sun2016coral} and finite-sample split-conformal calibration~\cite{angelopoulos2023conformal} offer label-free statistical tools to bound shift and operating-point error, while illumination-robust local descriptors (CLAHE~\cite{zuiderveld1994clahe}, SIFT~\cite{lowe2004sift}, ECC~\cite{evangelidis2008ecc}) govern upstream geometric repeatability when cameras operate under uncontrolled lighting.
+
+\subsection{Measurement and Acquisition Setup}
+Our experiments span three acquisition regimes: (1)~native multi-tile VisA \texttt{pcb2} boards ($1404\times 1070$~px, 63 overlapping $224\times 224$ tiles at stride 168, defect-area terciles covering $0.05$--$0.22\%$, $0.22$--$0.33\%$, and $0.34$--$3.58\%$ of board area, $n_{\text{fit}}=721$, $n_{\text{cal}}=180$, $n_{\text{test}}=200$); (2)~whole-board $224\times 224$ cross-backbone benchmarks across 13 industrial and PCB categories (VisA \texttt{pcb1}--\texttt{pcb4}, \texttt{capsules}, \texttt{candle}; MVTec AD \texttt{hazelnut}, \texttt{screw}, \texttt{capsule}, \texttt{transistor}, \texttt{cable}, \texttt{metal\_nut}, \texttt{pill}, \texttt{zipper}) under $\times 4$ bicubic and realistic blur/noise/JPEG degradations; and (3)~a physical smartphone capture station imaging one PCB ($N_{\text{board}}=1$) across two illumination conditions (\texttt{L0} bright diffuse, \texttt{L1} dim cross-light) and three optical states (clear, lowlight, motion blur) normalized to a 1024~px long-side working grid.
+
 \section{Methodology}
+Fig.~\ref{fig:arch} presents the complete optical inspection measurement chain, and Table~\ref{tab:algo} summarizes the label-free escalation procedure.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig0_measurement_architecture.pdf}
+\caption{Visual PCB optical inspection measurement chain integrating illumination-invariant CLAHE-SIFT registration, multi-backbone patch extraction, label-free shift risk diagnosis ($\rho_{\text{shift}}$), and three-tier escalation into calibrated localization heatmaps and \texttt{OK/REVIEW/NG} triage.}
+\label{fig:arch}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Algorithm 1: Label-Free Regime Diagnosis and Three-Tier Escalation (Zero Defect Labels).}
+\label{tab:algo}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}p{8.4cm}@{}}
+\toprule
+\textbf{Input:} Frozen clean bank $\mathcal{M}_{\text{clean}}$, unlabeled normal calibration set $\mathcal{D}_{\text{cal}}^{(q)}$ (and clean anchor), test board $x$. \\
+\midrule
+1.\ If physical capture, register $x$ to reference \texttt{L0} via CLAHE-SIFT under 3-criterion geometric gate (\texttt{inliers}$\ge 30$, \texttt{ratio}$\ge 0.25$, \texttt{reproj}$\le 1.5$~px). \\
+2.\ Extract patch embeddings $f(x^{(q)})$ and compute $\rho_{\text{shift}}=\operatorname{med}_{\mathcal{D}_{\text{cal}}}(S_{\text{raw}}^{(q)})/\operatorname{med}_{\mathcal{D}_{\text{cal}}}(S_{\text{raw}}^{(\text{clean})})$. \\
+3.\ \textbf{If $\rho_{\text{shift}}<1.5$ (Regime~A):} Keep $\mathcal{M}_{\text{clean}}$; score via \texttt{map\_p999} ($Q_{0.999}$ of $\sigma=4$ map). \\
+4.\ \textbf{Else if $\mathcal{M}_{\text{clean}}$ must stay frozen (Tier~2):} Split $\mathcal{D}_{\text{cal}}^{(q)}=\mathcal{D}_{\text{cal}}^{\text{fit}}\sqcup\mathcal{D}_{\text{cal}}^{\text{gate}}$; fit shrinkage \texttt{FSA-CORAL} ($\lambda=0.1$) on $\mathcal{D}_{\text{cal}}^{\text{fit}}$; accept adapter iff out-of-sample $\rho_{\text{shift}}^{\text{after}}<\rho_{\text{shift}}^{\text{before}}$ on $\mathcal{D}_{\text{cal}}^{\text{gate}}$. \\
+5.\ \textbf{Else (Severe Regime~B):} Rebuild zero-SR domain-matched bank $\mathcal{M}_q$ in native query domain. \\
+6.\ Freeze median--IQR thresholds $(q_{0.90},q_{0.99}]$ on $\mathcal{D}_{\text{cal}}$ and output localization map + \texttt{OK/REVIEW/NG} triage. \\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \subsection{Label-Free Domain-Shift Risk Diagnostic ($\rho_{\text{shift}}$)}
 Given a frozen memory bank $\mathcal{M}_b$ built from normal training boards in domain $b$ and an unlabeled normal calibration split $\mathcal{D}_{\text{cal}}$ in target query domain $q$ (with a clean normal calibration anchor), let $S_{\text{raw}}(x;\mathcal{M}_b)=\max_i \min_{m\in\mathcal{M}_b}\|f_i(x)-m\|_2$. We compute
@@ -249,8 +282,25 @@ Category (Clean Ref) & Clean (\texttt{none}) & \textbf{\texttt{FSA-CORAL}} & \te
 \label{fig:vit}
 \end{figure*}
 
+\subsection{Qualitative Defect Localization Heatmaps}
+Fig.~\ref{fig:qual_hm} visualizes genuine PatchCore anomaly maps (shared \texttt{turbo} scale, white dashed ground-truth contours, and peak-location markers) across four representative defective boards under $\times 4$ bicubic degradation. On \texttt{VisA pcb1} (\texttt{010.JPG}, \texttt{WRN50-2}), clean-bank \texttt{none} floods the normal ultrasonic housing with false domain-shift heat (\texttt{Peak OUT}), whereas unlabeled \texttt{FSA-CORAL} suppresses background shift and locks the peak directly onto the bent bottom pins (\texttt{Peak IN GT}). On \texttt{VisA pcb2} (\texttt{026.JPG}), clean-bank \texttt{none} saturates the whole PCB body while \texttt{FSA-CORAL} concentrates activation near the upper solder/pin anomaly and zero-SR Matched Bank achieves sharp \texttt{Peak IN GT} isolation. On \texttt{MVTec transistor} (\texttt{008.png}, \texttt{ConvNeXt-Tiny}) and strictly prospective \texttt{MVTec pill} (\texttt{022.png}, \texttt{ConvNeXt-Tiny}, where \texttt{none} collapses to AU-PRO 0.030 with background corner artifacts), unlabeled \texttt{FSA-CORAL} eliminates background shift and localizes the true defect peak inside the ground-truth mask cleanly, closely matching the zero-SR Matched Bank upper bound.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig8_qualitative_anomaly_heatmaps.pdf}
+\caption{Qualitative defect localization heatmaps under $\times 4$ bicubic degradation across \texttt{VisA pcb1/pcb2} (\texttt{WRN50-2}) and \texttt{MVTec transistor/pill} (\texttt{ConvNeXt-Tiny}): (a) clean reference, (b) degraded query, (c) ground-truth mask, (d) collapsed clean bank (\texttt{none}), (e) unlabeled calibration-only \texttt{FSA-CORAL} (0 training images), and (f) zero-SR Matched Bank. White dashed lines trace ground truth; green/red $\times$ markers indicate whether the global anomaly peak falls inside the defect mask.}
+\label{fig:qual_hm}
+\end{figure*}
+
 \subsection{Physical Smartphone PCB Registration and Inter-Rater Audit}
-Under the exact pure 3-criterion \texttt{phone\_capture} gate across 46 held-out repeated captures of $N_{\text{board}}=1$ physical PCB (Fig.~\ref{fig:realpcb}), historical \texttt{skimage} ORB passes 15/46 against the L0 reference (L1 cross-light 0/23) and 38/46 against same-light references (blur 1/6). OpenCV ORB reaches 45/46 against L0 (22/23 cross-light, failing \texttt{E-32.jpg} L1 blur with $28<30$ inliers) and 46/46 same-light. Proposed \textbf{CLAHE-SIFT} (Stage~1 alone resolved all 46/46 photos without needing fallback stages) achieves \textbf{46/46 (100\%)} against the single L0 reference (23/23 cross-light; mean L1 inliers $61.1\to 263.3$; mean L1 fitted-inlier median reprojection residual $0.817\to 0.330$~px vs.\ OpenCV ORB; within-board paired L1 \texttt{grad\_ncc} $+0.0311$, 22/23 wins, descriptive Wilcoxon $p=3.76\times 10^{-5}$ across 23 repeated captures of one board). Because fitted reprojection residuals depend on method-specific RANSAC inliers, they do not constitute independent target registration error on held-out fiducials. On the 6 blurred photos, CLAHE-SIFT retains lower fitted residual ($0.700$ vs.\ $0.988$~px same-light) while OpenCV ORB obtains slightly higher interior \texttt{grad\_ncc} ($0.587$ vs.\ $0.559$, $p=0.0312$). Auditing existing 2-rater readability scores exposes a strictly upper-triangular 22:0 severity asymmetry ($p=4.77\times 10^{-7}$, $\kappa=0.2368$, $\kappa_w=0.3989$), motivating our accompanying 30-stimulus HTML blinded rating protocol awaiting multi-board human ratings.
+Under the exact pure 3-criterion \texttt{phone\_capture} gate across 46 held-out repeated captures of $N_{\text{board}}=1$ physical PCB (Fig.~\ref{fig:realpcb}), historical \texttt{skimage} ORB passes 15/46 against the L0 reference (L1 cross-light 0/23) and 38/46 against same-light references (blur 1/6). OpenCV ORB reaches 45/46 against L0 (22/23 cross-light, failing \texttt{E-32.jpg} L1 blur with $28<30$ inliers) and 46/46 same-light. Proposed \textbf{CLAHE-SIFT} (Stage~1 alone resolved all 46/46 photos without needing fallback stages) achieves \textbf{46/46 (100\%)} against the single L0 reference (23/23 cross-light; mean L1 inliers $61.1\to 263.3$; mean L1 fitted-inlier median reprojection residual $0.817\to 0.330$~px vs.\ OpenCV ORB; within-board paired L1 \texttt{grad\_ncc} $+0.0311$, 22/23 wins, descriptive Wilcoxon $p=3.76\times 10^{-5}$ across 23 repeated captures of one board). Because fitted reprojection residuals depend on method-specific RANSAC inliers, they do not constitute independent target registration error on held-out fiducials. On the 6 blurred photos, CLAHE-SIFT retains lower fitted residual ($0.700$ vs.\ $0.988$~px same-light) while OpenCV ORB obtains slightly higher interior \texttt{grad\_ncc} ($0.587$ vs.\ $0.559$, $p=0.0312$). Auditing existing 2-rater readability scores exposes a strictly upper-triangular 22:0 severity asymmetry ($p=4.77\times 10^{-7}$, $\kappa=0.2368$, $\kappa_w=0.3989$), motivating our accompanying 30-stimulus HTML blinded rating protocol awaiting multi-board human ratings. Fig.~\ref{fig:realpcb_vis} visualizes the physical \texttt{L0} reference board, the exact cross-light blur failure of OpenCV ORB on \texttt{E-32.jpg} ($28<30$ inliers) vs.\ CLAHE-SIFT ($63$ inliers, $0.55$~px residual), and sub-pixel SMD pad/silkscreen registration overlays on both blurred (\texttt{E-32.jpg}) and clear cross-light (\texttt{E-04.jpg}, $307$ inliers, $0.35$~px) captures.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig9_real_pcb_smartphone_visuals.pdf}
+\caption{Physical smartphone PCB registration visuals ($N_{\text{board}}=1$, 1024~px working scale): (a) \texttt{L0} reference (\texttt{E-01.jpg}) with SMD/silkscreen zoom ROIs; (b) cross-light blur \texttt{E-32.jpg} failing OpenCV ORB ($28<30$ inliers); (c) Stage-1 CLAHE-SIFT passing \texttt{E-32.jpg} ($63$ inliers, $0.55$~px); (d) CLAHE-normalized red/cyan alignment overlay; (e)--(f) zoomed SMD pad and silkscreen strips on blurred \texttt{E-32.jpg} and clear cross-light \texttt{E-04.jpg} ($307$ inliers, $0.35$~px).}
+\label{fig:realpcb_vis}
+\end{figure*}
 
 \begin{figure}[t]
 \centering

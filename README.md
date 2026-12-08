@@ -7,6 +7,12 @@ Standalone reproducible Python package, portable 4-backbone CLI (`WRN50-2`, `Res
 > **When Does Super-Resolution Help Visual PCB Anomaly Inspection? A Two-Regime Domain-Shift Diagnostic, Unlabeled Feature-Space Alignment, and Real-Board Capture Audit**  
 > Kyungdon Moon
 
+![Visual PCB Optical Inspection Measurement Chain](paper/figures/fig0_measurement_architecture.png)
+
+![Qualitative PatchCore Anomaly Localization Heatmaps](paper/figures/fig8_qualitative_anomaly_heatmaps.png)
+
+![Physical Smartphone PCB Cross-Light Registration Visuals](paper/figures/fig9_real_pcb_smartphone_visuals.png)
+
 ## Key Verified Findings
 
 1. **Label-Free Shift Risk Diagnostic ($\rho_{\text{shift}}$):** Computed strictly from unlabeled normal calibration boards (`median(query) / median(clean)`), $\rho_{\text{shift}}$ tracks clean-bank collapse across 56 pooled realistic degradation runs on MVTec AD Hazelnut and Screw (Spearman $r = -0.9272$ with Image AUROC, $r = -0.9209$ with frozen-$q_{0.99}$ F1), defining an exploratory transition band $[1.5, 2.5]$.
@@ -45,7 +51,7 @@ pcb-two-regime-ad/
 │   ├── main.tex                # Zero-overflow IEEEtran LaTeX manuscript
 │   ├── main.pdf                # Compiled IEEEtran PDF (visually audited)
 │   ├── references.bib          # Cross-verified DOI BibTeX entries (19 references)
-│   └── figures/                # 300-DPI PDF & PNG figures (fig1..fig7)
+│   └── figures/                # 300-DPI PDF & PNG figures (fig0..fig9 incl. architecture, heatmaps, real PCB photos)
 ├── results/                    # Archived CSV/JSON metrics (56-run, Capsule, 51-row 3-CNN, 76-run VisA/Cable/3-seed/Screw, 24-row Prospective, 24-row Swin-Tiny ViT, 24-row DINOv2 ViT-S/14, 262k VisA pcb2 Matched Bank, 126-row n_cal/lambda sweep, 12-cell OOS split-half gate, Supplemental Audit, Real PCB)
 ├── colab/
 │   └── VisA_PCB_MatchedBank_Colab.py
