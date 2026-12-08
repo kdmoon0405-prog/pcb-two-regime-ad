@@ -90,3 +90,31 @@ def fit_fsa_coral(
 
 def apply_fsa_coral(feats: torch.Tensor, mu_b: torch.Tensor, mu_q: torch.Tensor, W: torch.Tensor) -> torch.Tensor:
     return (feats - mu_q) @ W + mu_b
+
+
+def fit_fsa_diag(
+    clean_bank: torch.Tensor,
+    cal_query_feats: torch.Tensor,
+    lam: float = 0.1,
+    max_samples: int | None = 20000,
+    seed: int = 11,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Fit diagonal per-channel variance alignment (AdaBN-style, zero off-diagonal rotation)."""
+    B = clean_bank.double()
+    Q = cal_query_feats.reshape(-1, clean_bank.shape[1]).double()
+    if max_samples is not None:
+        rng = np.random.default_rng(seed)
+        if B.shape[0] > max_samples:
+            B = B[rng.choice(B.shape[0], size=max_samples, replace=False)]
+        if Q.shape[0] > max_samples:
+            Q = Q[rng.choice(Q.shape[0], size=max_samples, replace=False)]
+    mu_b = B.mean(dim=0)
+    mu_q = Q.mean(dim=0)
+    var_b = B.var(dim=0, unbiased=True) + lam
+    var_q = Q.var(dim=0, unbiased=True) + lam
+    scale = torch.sqrt(var_b / var_q.clamp_min(1e-6))
+    return mu_b.float(), mu_q.float(), scale.float()
+
+
+def apply_fsa_diag(feats: torch.Tensor, mu_b: torch.Tensor, mu_q: torch.Tensor, scale: torch.Tensor) -> torch.Tensor:
+    return (feats - mu_q) * scale + mu_b

@@ -1,0 +1,48 @@
+{
+  "description": "Paired diagonal per-channel variance scaling (FSA-Diag / AdaBN, zero off-diagonal rotation) vs. full-covariance FSA-CORAL pilot ablation (224px bicubic_x4, 10% bank, seed=11, lambda=0.1). All rows captured verbatim from executed runs.",
+  "n_cells": 3,
+  "rows": [
+    {
+      "dataset": "mvtec",
+      "category": "transistor",
+      "backbone": "convnext_tiny",
+      "none_auroc": 0.6342,
+      "mean_auroc": 0.6092,
+      "diag_auroc": 0.6679,
+      "coral_auroc": 0.7992,
+      "none_aupro": 0.4173,
+      "mean_aupro": 0.4713,
+      "diag_aupro": 0.5067,
+      "coral_aupro": 0.6837,
+      "coral_minus_diag_auroc": 0.1313,
+      "coral_minus_diag_aupro": 0.177
+    },
+    {
+      "dataset": "visa",
+      "category": "pcb1",
+      "backbone": "wrn50_2",
+      "none_auroc": 0.709,
+      "mean_auroc": 0.815,
+      "diag_auroc": 0.816,
+      "coral_auroc": 0.922,
+      "none_aupro": 0.487,
+      "diag_aupro": 0.648,
+      "coral_aupro": 0.797,
+      "coral_minus_diag_auroc": 0.106,
+      "coral_minus_diag_aupro": 0.149
+    },
+    {
+      "dataset": "visa",
+      "category": "pcb2",
+      "backbone": "wrn50_2",
+      "none_auroc": 0.647,
+      "mean_auroc": 0.658,
+      "diag_auroc": 0.655,
+      "coral_auroc": 0.615,
+      "diag_aupro": 0.599,
+      "coral_aupro": 0.635,
+      "coral_minus_diag_auroc": -0.04,
+      "coral_minus_diag_aupro": 0.036
+    }
+  ]
+}

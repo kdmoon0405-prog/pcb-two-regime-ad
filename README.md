@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/kdmoon0405-prog/pcb-two-regime-ad/actions/workflows/ci.yml/badge.svg)](https://github.com/kdmoon0405-prog/pcb-two-regime-ad/actions/workflows/ci.yml)
 
-Standalone reproducible Python package, portable 4-backbone CLI (`WRN50-2`, `ResNet-18`, `ConvNeXt-Tiny`, `Swin-Tiny` ViT), illumination-invariant CLAHE-SIFT PCB registration module, unit tests, blinded human evaluation kit, Colab GPU script, and compiled IEEEtran LaTeX manuscript accompanying:
+Standalone reproducible Python package, portable five-backbone benchmark suite (`WRN50-2`, `ResNet-18`, `ConvNeXt-Tiny`, `Swin-Tiny` ViT, `DINOv2 ViT-S/14`), illumination-invariant CLAHE-SIFT PCB registration module, unit tests, blinded human evaluation kit, Colab/Kaggle GPU script, and compiled IEEEtran LaTeX manuscript (with GUM JCGM 100:2008 uncertainty budget) accompanying:
 
 > **When Does Super-Resolution Help Visual PCB Anomaly Inspection? A Two-Regime Domain-Shift Diagnostic, Unlabeled Feature-Space Alignment, and Real-Board Capture Audit**  
 > Kyungdon Moon
@@ -40,17 +40,17 @@ python scripts/run_multibackbone_fsa.py --dataset visa --root /path/to/VisA/visa
 pcb-two-regime-ad/
 ├── pcb_tworegime/
 │   ├── __init__.py
-│   ├── core.py                 # rho_shift, spatial_quantile_score, empirical 3-way triage & split-conformal calibration, FSA-CORAL
+│   ├── core.py                 # rho_shift, spatial_quantile_score, 3-way triage, split-conformal, FSA-Diag (AdaBN), FSA-CORAL
 │   ├── backbone.py             # WRN50-2 / ResNet-18 / ConvNeXt-Tiny / Swin-Tiny ViT extractor & exact L2 NN
 │   └── registration.py         # Pure 3-criterion CLAHE-SIFT + Sobel-SIFT illumination-invariant registration
 ├── scripts/
 │   └── run_multibackbone_fsa.py
 ├── tests/
-│   └── test_two_regime.py      # 5 pytest tests (diagnostics, conformal warning, CORAL subsample, CLAHE-SIFT registration)
+│   └── test_two_regime.py      # 6 pytest tests (diagnostics, conformal warning, FSA-Diag vs CORAL, CLAHE-SIFT registration)
 ├── paper/
-│   ├── main.tex                # Zero-overflow IEEEtran LaTeX manuscript
+│   ├── main.tex                # Zero-overflow IEEEtran LaTeX manuscript (incl. GUM uncertainty budget & Discussion)
 │   ├── main.pdf                # Compiled IEEEtran PDF (visually audited)
-│   ├── references.bib          # Cross-verified DOI BibTeX entries (19 references)
+│   ├── references.bib          # Cross-verified DOI BibTeX entries (27 references)
 │   └── figures/                # 300-DPI PDF & PNG figures (fig0..fig9 incl. architecture, heatmaps, real PCB photos)
 ├── results/                    # Archived CSV/JSON metrics (56-run, Capsule, 51-row 3-CNN, 76-run VisA/Cable/3-seed/Screw, 24-row Prospective, 24-row Swin-Tiny ViT, 24-row DINOv2 ViT-S/14, 262k VisA pcb2 Matched Bank, 126-row n_cal/lambda sweep, 12-cell OOS split-half gate, Supplemental Audit, Real PCB)
 ├── colab/

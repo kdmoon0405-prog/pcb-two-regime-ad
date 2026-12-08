@@ -101,3 +101,25 @@ def test_conformal_small_n_warning_and_coral_subsample():
     big_cal = big_bank * 1.5 + 1.0
     mu_b, mu_q, W = fit_fsa_coral(big_bank, big_cal, lam=0.1, max_samples=100, seed=11)
     assert mu_b.shape == (8,) and mu_q.shape == (8,) and W.shape == (8, 8)
+
+
+def test_fsa_diag_matches_marginal_variance_but_not_off_diagonal():
+    from pcb_tworegime import apply_fsa_diag, fit_fsa_diag
+
+    torch.manual_seed(3)
+    D = 12
+    bank = torch.randn(1500, D)
+    # Apply correlated rotation + scaling + shift
+    A = torch.eye(D) * 1.5 + 0.35 * torch.randn(D, D)
+    cal_q = bank @ A + 2.0
+    mu_bd, mu_qd, sc = fit_fsa_diag(bank, cal_q, lam=1e-4)
+    aligned_d = apply_fsa_diag(cal_q, mu_bd, mu_qd, sc)
+    assert float((aligned_d.mean(dim=0) - bank.mean(dim=0)).abs().max()) < 1e-4
+    assert float((aligned_d.var(dim=0, unbiased=True) - bank.var(dim=0, unbiased=True)).abs().max()) < 1e-3
+    # Full CORAL should beat diagonal AdaBN on off-diagonal covariance error
+    mu_bc, mu_qc, W = fit_fsa_coral(bank, cal_q, lam=1e-4)
+    aligned_c = apply_fsa_coral(cal_q, mu_bc, mu_qc, W)
+    cov_b = torch.cov(bank.T)
+    err_d = float((torch.cov(aligned_d.T) - cov_b).abs().mean())
+    err_c = float((torch.cov(aligned_c.T) - cov_b).abs().mean())
+    assert err_c < err_d * 0.25
