@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pcb-two-regime-ad"
-version = "6.2.0"
+version = "6.3.0"
 description = "Two-Regime Domain-Shift Diagnostics, Feature-Space Alignment, and Operating-Point Calibration for Super-Resolved Visual PCB Anomaly Inspection"
 readme = "README.md"
 license = {text = "MIT"}
